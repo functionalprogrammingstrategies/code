@@ -14,12 +14,9 @@
  * limitations under the License.
  */
 
-package fps.tui.reactive
+package fps.tui.capability
 
-import scala.collection.mutable
+import fps.tui.reactive.Reactive
 
-private[tui] class ReactiveRuntime private ():
-  private[reactive] val stack: mutable.Stack[Listener] =
-    mutable.Stack.empty
-private[tui] object ReactiveRuntime:
-  def empty: ReactiveRuntime = ReactiveRuntime()
+class ComponentContext private[tui] ():
+  def createRenderEffect(reactive: Reactive[?]): Unit = ???

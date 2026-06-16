@@ -19,13 +19,13 @@ package fps.tui
 import fps.tui.component.Border
 import fps.tui.component.Row
 import fps.tui.component.Text
-import fps.tui.context.LayoutContext
+import fps.tui.capability.Layout
 import fps.tui.reactive.Reactive
 import fps.tui.reactive.Signal
 import terminus.Key
 
 @main def example(): Unit =
-  def prompt(question: String)(using LayoutContext) =
+  def prompt(question: String)(using Layout) =
     Row(Some(Border.rounded)) { evt ?=>
       val answer = Signal("")
 

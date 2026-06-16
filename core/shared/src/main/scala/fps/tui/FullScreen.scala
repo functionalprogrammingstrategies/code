@@ -17,9 +17,9 @@
 package fps.tui
 
 import fps.tui.component.Column
-import fps.tui.context.DefaultEventContext
-import fps.tui.context.DefaultLayoutContext
-import fps.tui.context.LayoutContext
+import fps.tui.capability.DefaultEvent
+import fps.tui.capability.DefaultLayout
+import fps.tui.capability.Layout
 import terminus.AlternateScreenMode
 import terminus.Cursor
 import terminus.Erase
@@ -89,11 +89,11 @@ object FullScreen:
         RawMode,
         Writer
 
-  def apply(body: LayoutContext ?=> Unit): FullScreen =
+  def apply(body: Layout ?=> Unit): FullScreen =
     val focusId = FocusId.next
     val runtime = Runtime.empty
-    val context = new DefaultEventContext(focusId, runtime)
-      with DefaultLayoutContext(runtime) {}
+    val context = new DefaultEvent(focusId, runtime)
+      with DefaultLayout(runtime) {}
     // Evaluate body here so we do not retain a reference to it and it can be garbage collected.
     body(using context)
     val column = new Column(None, context)

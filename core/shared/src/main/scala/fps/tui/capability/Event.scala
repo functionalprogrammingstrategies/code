@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-package fps.tui.context
+package fps.tui.capability
 
 import fps.tui.FocusId
 import fps.tui.Runtime
 import terminus.Key
 
 /** The capability of responding to input events. */
-trait EventContext:
+trait Event:
   /** Register a handler that fires only for the given key.
     *
     * Registering a handler automatically makes a component focusable.
@@ -38,8 +38,7 @@ trait EventContext:
     */
   def onAnyKey(handler: Key => Unit): Unit
 
-trait DefaultEventContext(focusId: FocusId, runtime: Runtime)
-    extends EventContext:
+trait DefaultEvent(focusId: FocusId, runtime: Runtime) extends Event:
 
   def onKey(key: Key)(handler: => Unit): Unit =
     runtime.addKeyHandler(focusId, key, () => handler)

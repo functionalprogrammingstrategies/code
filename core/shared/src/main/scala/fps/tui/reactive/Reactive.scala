@@ -31,9 +31,9 @@ sealed trait Reactive[A]:
   /** Read the signal's current value, registering the enclosing reactive
     * context as a subscriber and recomputing if necessary.
     */
-  def value(using ctx: ReactiveRuntime): A
+  def value(using ctx: React): A
 object Reactive:
-  def apply[A](thunk: ReactiveRuntime ?=> A): Reactive[A] = Computed(thunk)
+  def apply[A](thunk: React ?=> A): Reactive[A] = Computed(thunk)
 
 final class Signal[A](private var currentValue: A) extends Reactive[A]:
   val subscribers: mutable.Set[Listener] = mutable.Set.empty
@@ -49,7 +49,7 @@ final class Signal[A](private var currentValue: A) extends Reactive[A]:
   def peek: A =
     currentValue
 
-  def value(using ctx: ReactiveRuntime): A =
+  def value(using ctx: React): A =
     ctx.stack.headOption.foreach { handle =>
       subscribers += handle
       handle.addUnsubscribe(Unsubscribe(handle, subscribers))
@@ -58,9 +58,7 @@ final class Signal[A](private var currentValue: A) extends Reactive[A]:
 object Signal:
   def apply[A](initial: A): Signal[A] = new Signal(initial)
 
-final class Computed[A](thunk: ReactiveRuntime ?=> A)
-    extends Reactive[A],
-      Listener:
+final class Computed[A](thunk: React ?=> A) extends Reactive[A], Listener:
   private val subscribers: mutable.Set[Listener] = mutable.Set.empty
   private val sources: mutable.Set[Unsubscribe] = mutable.Set.empty
 
@@ -76,7 +74,7 @@ final class Computed[A](thunk: ReactiveRuntime ?=> A)
   def addUnsubscribe(unsubscribe: Unsubscribe): Unit =
     sources += unsubscribe
 
-  protected def update()(using ctx: ReactiveRuntime): Unit =
+  protected def update()(using ctx: React): Unit =
     // Clear sources. They will be recomputed as parents run.
     sources.foreach(_.apply())
     sources.clear()
@@ -91,7 +89,7 @@ final class Computed[A](thunk: ReactiveRuntime ?=> A)
   def peek: A =
     cachedValue
 
-  def value(using ctx: ReactiveRuntime): A =
+  def value(using ctx: React): A =
     ctx.stack.headOption.foreach { handle =>
       subscribers += handle
       handle.addUnsubscribe(Unsubscribe(handle, subscribers))

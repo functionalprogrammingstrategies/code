@@ -21,16 +21,16 @@ import fps.tui.Component
 import fps.tui.FocusId
 import fps.tui.Rect
 import fps.tui.Size
-import fps.tui.context.DefaultEventContext
-import fps.tui.context.DefaultLayoutContext
-import fps.tui.context.EventContext
-import fps.tui.context.LayoutContext
+import fps.tui.capability.DefaultEvent
+import fps.tui.capability.DefaultLayout
+import fps.tui.capability.Event
+import fps.tui.capability.Layout
 
 import scala.collection.mutable
 
 final class Column private[tui] (
     border: Option[Border],
-    context: DefaultLayoutContext & DefaultEventContext
+    context: DefaultLayout & DefaultEvent
 ) extends Component:
   private val sizes: mutable.ArrayBuffer[Size] =
     new mutable.ArrayBuffer(context.components.size)
@@ -61,13 +61,13 @@ object Column:
   def apply(
       border: Option[Border] = None
   )(
-      body: EventContext & LayoutContext ?=> Unit
-  )(using ctx: LayoutContext): Unit =
+      body: Event & Layout ?=> Unit
+  )(using ctx: Layout): Unit =
     ctx.addComponent { runtime =>
       val focusId = FocusId.next
       // Evaluate body here so we do not retain a reference to it and it can be garbage collected.
-      val context = new DefaultEventContext(focusId, runtime)
-        with DefaultLayoutContext(runtime) {}
+      val context = new DefaultEvent(focusId, runtime)
+        with DefaultLayout(runtime) {}
       body(using context)
 
       new Column(border, context)

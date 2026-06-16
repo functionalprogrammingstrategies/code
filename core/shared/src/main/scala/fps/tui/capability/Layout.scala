@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package fps.tui.context
+package fps.tui.capability
 
 import fps.tui.Component
 import fps.tui.Runtime
@@ -22,16 +22,16 @@ import fps.tui.Runtime
 import scala.collection.mutable
 
 /** The capability of adding components to the layout tree. */
-trait LayoutContext:
+trait Layout:
   def addComponent(build: Runtime => Component): Unit
 
-/** The default implementation of LayoutContext */
-trait DefaultLayoutContext(runtime: Runtime) extends LayoutContext:
+/** The default implementation of Layout */
+trait DefaultLayout(runtime: Runtime) extends Layout:
   private[tui] val components: mutable.ArrayBuffer[Component] =
     mutable.ArrayBuffer.empty
 
   def addComponent(build: Runtime => Component): Unit =
     components += build(runtime)
-object DefaultLayoutContext:
-  def apply(runtime: Runtime): DefaultLayoutContext =
-    new DefaultLayoutContext(runtime) {}
+object DefaultLayout:
+  def apply(runtime: Runtime): DefaultLayout =
+    new DefaultLayout(runtime) {}

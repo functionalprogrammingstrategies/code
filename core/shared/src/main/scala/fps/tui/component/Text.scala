@@ -20,11 +20,11 @@ import fps.tui.Buffer
 import fps.tui.Component
 import fps.tui.FocusId
 import fps.tui.Size
-import fps.tui.context.DefaultEventContext
-import fps.tui.context.EventContext
-import fps.tui.context.LayoutContext
+import fps.tui.capability.DefaultEvent
+import fps.tui.capability.Event
+import fps.tui.capability.Layout
 import fps.tui.reactive.Reactive
-import fps.tui.reactive.ReactiveRuntime
+import fps.tui.reactive.React
 
 /** A component that displays Text. The most basic leaf component, from which
   * many other components can be built.
@@ -32,10 +32,10 @@ import fps.tui.reactive.ReactiveRuntime
 final class Text private (
     border: Option[Border],
     text: Reactive[String],
-    context: DefaultEventContext
+    context: DefaultEvent
 ) extends Component:
   def size =
-    val str = text.value(using ReactiveRuntime.empty)
+    val str = text.value(using React.empty)
     val borderSize = if border.isDefined then 4 else 0
     Size(str.size + borderSize, 1 + borderSize)
 
@@ -47,12 +47,12 @@ final class Text private (
 object Text:
   def apply(
       border: Option[Border] = None
-  )(expr: EventContext ?=> Reactive[String])(using
-      ctx: LayoutContext
+  )(expr: Event ?=> Reactive[String])(using
+      ctx: Layout
   ): Unit =
     ctx.addComponent { runtime =>
       val focusId = FocusId.next
-      val eventContext = new DefaultEventContext(focusId, runtime) {}
+      val eventContext = new DefaultEvent(focusId, runtime) {}
       val text = expr(using eventContext)
       new Text(border, text, eventContext)
     }
