@@ -79,11 +79,17 @@ lazy val commonSettings = Seq(
   )
 )
 
-lazy val root = tlCrossRootProject.aggregate(core)
+// One project per case study. Projects are JVM only unless there is a reason
+// to cross-build; use crossProject(JVMPlatform, NativePlatform) when there is.
+lazy val root = tlCrossRootProject.aggregate(incremental, tui)
 
-lazy val core = crossProject(JSPlatform, JVMPlatform, NativePlatform)
-  .in(file("core"))
+lazy val incremental = project
+  .in(file("incremental"))
+  .settings(commonSettings)
+
+lazy val tui = project
+  .in(file("tui"))
   .settings(
     commonSettings,
-    libraryDependencies += "org.creativescala" %%% "terminus-core" % "0.5.0"
+    libraryDependencies += "org.creativescala" %% "terminus-core" % "0.5.0"
   )
