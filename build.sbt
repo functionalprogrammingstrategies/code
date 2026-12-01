@@ -20,9 +20,7 @@ import laika.config.ApiLinks
 import laika.theme.Theme
 import laika.helium.config.TextLink
 
-ThisBuild / tlBaseVersion := "0.5" // your current series x.y
-
-scalaVersion := "3.8.3"
+lazy val scala3 = "3.10.1"
 
 Global / onChangedBuildSource := ReloadOnSourceChanges
 
@@ -34,9 +32,6 @@ ThisBuild / developers := List(
   // your GitHub handle and name
   tlGitHubDev("noelwelsh", "Noel Welsh")
 )
-
-lazy val scala3 = "3.8.3"
-
 ThisBuild / crossScalaVersions := List(scala3)
 ThisBuild / githubWorkflowJavaVersions := List(JavaSpec.temurin("17"))
 ThisBuild / scalaVersion := scala3
@@ -44,6 +39,7 @@ ThisBuild / useSuperShell := true
 ThisBuild / semanticdbEnabled := true
 ThisBuild / semanticdbVersion := scalafixSemanticdb.revision
 ThisBuild / tlJdkRelease := Some(17)
+ThisBuild / tlBaseVersion := "0.1" // your current series x.y
 // Scala 3.8 / Capture checking related settings
 // ThisBuild / scalacOptions += "-language:experimental.captureChecking"
 
