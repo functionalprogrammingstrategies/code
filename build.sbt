@@ -61,10 +61,9 @@ commands += Command.command("build") { state =>
 
 val catsCore = Def.setting("org.typelevel" %%% "cats-core" % "2.13.0")
 
-val munitVersion = "1.3.0"
-val munit = Def.setting("org.scalameta" %%% "munit" % munitVersion % "test")
+val munit = Def.setting("org.scalameta" %%% "munit" % "1.3.6" % "test")
 val munitScalaCheck =
-  Def.setting("org.scalameta" %%% "munit-scalacheck" % munitVersion % "test")
+  Def.setting("org.scalameta" %%% "munit-scalacheck" % "1.3.1" % "test")
 
 // Projects and Settings
 
@@ -91,5 +90,5 @@ lazy val tui = project
   .in(file("tui"))
   .settings(
     commonSettings,
-    libraryDependencies += "org.creativescala" %% "terminus-core" % "0.5.0"
+    libraryDependencies += "org.creativescala" %% "terminus-core" % "0.6.0"
   )
