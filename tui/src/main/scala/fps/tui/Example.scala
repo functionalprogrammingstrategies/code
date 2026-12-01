@@ -16,10 +16,10 @@
 
 package fps.tui
 
+import fps.tui.capability.Layout
 import fps.tui.component.Border
 import fps.tui.component.Row
 import fps.tui.component.Text
-import fps.tui.capability.Layout
 import fps.tui.reactive.Reactive
 import fps.tui.reactive.Signal
 import terminus.Key

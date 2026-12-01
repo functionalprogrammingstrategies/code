@@ -16,10 +16,10 @@
 
 package fps.tui
 
-import fps.tui.component.Column
 import fps.tui.capability.DefaultEvent
 import fps.tui.capability.DefaultLayout
 import fps.tui.capability.Layout
+import fps.tui.component.Column
 import terminus.AlternateScreenMode
 import terminus.Cursor
 import terminus.Erase

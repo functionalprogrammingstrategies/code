@@ -23,8 +23,8 @@ import fps.tui.Size
 import fps.tui.capability.DefaultEvent
 import fps.tui.capability.Event
 import fps.tui.capability.Layout
-import fps.tui.reactive.Reactive
 import fps.tui.reactive.React
+import fps.tui.reactive.Reactive
 
 /** A component that displays Text. The most basic leaf component, from which
   * many other components can be built.
