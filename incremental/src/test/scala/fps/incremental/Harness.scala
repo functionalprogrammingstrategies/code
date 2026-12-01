@@ -159,32 +159,80 @@ object Program:
     }
 
   /** Build the program's graph with the given implementation, then perform the
-    * actions, returning the result of each `Get`.
+    * actions.
+    *
+    * Work is the number of times a node's function is applied, i.e. the number
+    * of node (re)computations. Building a tuple in `product` is not counted, as
+    * every `Combine` node applies its function exactly once per computation.
     */
-  def run(impl: Implementation)(program: Program): List[Int] =
-    val roots: Vector[impl.State[Int]] =
-      program.roots.toVector.map(impl.state)
+  def run(impl: Implementation)(program: Program): Result =
+    var count = 0
 
-    val signals: Vector[impl.Signal[Int]] =
-      program.nodes.foldLeft(roots: Vector[impl.Signal[Int]]) {
-        (signals, node) =>
-          node match
-            case Node.Map(source, f) =>
-              signals :+ impl.map(signals(source))(f(_))
-            case Node.Combine(left, right, f) =>
-              signals :+ impl.map(impl.product(signals(left), signals(right)))(
-                (l, r) => f(l, r)
-              )
-      }
+    def counted[A](f: A => Int): A => Int =
+      a =>
+        count += 1
+        f(a)
 
-    program.actions.flatMap {
-      case Action.Set(root, value) =>
-        impl.set(roots(root), value)
-        None
-      case Action.Get(node) =>
-        Some(impl.get(signals(node)))
+    /** Run `body` and return its result with the work it did. */
+    def measure[A](body: => A): (A, Int) =
+      val before = count
+      val result = body
+      (result, count - before)
+
+    val ((roots, signals), setupWork) = measure {
+      val roots: Vector[impl.State[Int]] =
+        program.roots.toVector.map(impl.state)
+
+      val signals: Vector[impl.Signal[Int]] =
+        program.nodes.foldLeft(roots: Vector[impl.Signal[Int]]) {
+          (signals, node) =>
+            node match
+              case Node.Map(source, f) =>
+                signals :+ impl.map(signals(source))(counted(f(_)))
+              case Node.Combine(left, right, f) =>
+                signals :+ impl.map(
+                  impl.product(signals(left), signals(right))
+                )(counted((l, r) => f(l, r)))
+        }
+
+      (roots, signals)
     }
+
+    val steps = program.actions.map {
+      case Action.Set(root, value) =>
+        val (_, work) = measure(impl.set(roots(root), value))
+        Step(None, work)
+      case Action.Get(node) =>
+        val (value, work) = measure(impl.get(signals(node)))
+        Step(Some(value), work)
+    }
+
+    Result(setupWork, steps)
 
   /** The implementation agrees with the model on every generated program. */
   def agreesWithModel(impl: Implementation): Prop =
-    Prop.forAll(genProgram)(program => run(impl)(program) == model(program))
+    Prop.forAll(genProgram)(program =>
+      run(impl)(program).values == model(program)
+    )
+
+  /** On every generated program, `better` does no more total work than
+    * `worse`.
+    */
+  def doesNoMoreWorkThan(better: Implementation, worse: Implementation): Prop =
+    Prop.forAll(genProgram) { program =>
+      val b = run(better)(program).totalWork
+      val w = run(worse)(program).totalWork
+      Prop(b <= w) :| s"work: $b > $w"
+    }
+
+/** The outcome of one action: the value read, if it was a `Get`, and the number
+  * of node computations it caused.
+  */
+final case class Step(value: Option[Int], work: Int)
+
+/** The outcome of running a program: work done building the graph, and the
+  * outcome of each action.
+  */
+final case class Result(setupWork: Int, steps: List[Step]):
+  def values: List[Int] = steps.flatMap(_.value)
+  def totalWork: Int = setupWork + steps.map(_.work).sum

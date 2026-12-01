@@ -58,3 +58,25 @@ class HarnessSuite extends FunSuite:
       )
     )
     assertEquals(Program.model(program), List(30, 7, 70))
+
+  test("harness detects extra work"):
+    // The stale cache does less work than Initial, so Initial must fail
+    val result = Test.check(
+      Test.Parameters.default,
+      Program.doesNoMoreWorkThan(InitialImplementation, StaleCache)
+    )
+    assert(!result.passed, "expected Initial to do more work than the cache")
+
+  test("work counts node computations"):
+    // A diamond: node 1 is used twice by node 2
+    val program = Program(
+      roots = List(1),
+      nodes = List(Node.Map(0, Fn1.Add(1)), Node.Combine(1, 1, Fn2.Plus)),
+      actions = List(Action.Get(2), Action.Set(0, 5), Action.Get(0))
+    )
+    val result = Program.run(InitialImplementation)(program)
+    assertEquals(result.setupWork, 0)
+    // Get(2) computes node 2 once and node 1 twice; Set and reading a root
+    // compute nothing
+    assertEquals(result.steps.map(_.work), List(3, 0, 0))
+    assertEquals(result.totalWork, 3)
